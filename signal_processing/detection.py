@@ -3,15 +3,17 @@ Detekcja ruchów galek ocznych : prawo/lewo kanal A , /gora/dol/2xmruganie - kan
 """
 from collections import deque
 
+
 class EOGDetectorA:
     def __init__(self, fs, 
-                 prog_a=400,  #kanal poziomy [uV]
+                 prog_a_gorny=400,  #kanal poziomy [uV]
+                 prog_a_dolny=-400,
                  refrakcja_s=0.7,
                  max_zdarzenie_s =3.0,  #ZABEZPIECZENIE-aby nie bylo ciaglego zdarzenia
                  okno_sekwencji_s = 4.0 ):    
         
-        self.prog_a = prog_a
-        self.powrot = prog_a/2
+        self.prog_a_gorny = prog_a_gorny
+        self.prog_a_dolny = prog_a_dolny
         self.refrakcja_n = int(refrakcja_s * fs)
         self.max_zdarzenie_n = int(max_zdarzenie_s * fs)
 
@@ -36,24 +38,33 @@ class EOGDetectorA:
             if self.n<self.pauza:          #ciagle trwa refrakcja
                 return None
             
-            if abs(a) > self.prog_a :   #start zdarzenia
+            if a > self.prog_a_gorny:        # start zdarzenia: ruch PRAWO
                 self.w_zdarzeniu = True
                 self.start_n = self.n
-                if a>0:
-                    return "PRAWO"
-                else:
-                    return "LEWO"
+                return "PRAWO"
+
+            if a < self.prog_a_dolny:        # start zdarzenia: ruch w LEWO
+                self.w_zdarzeniu = True
+                self.start_n = self.n
+                return "LEWO"
               
             return None
 
         # Zdarzenie == True - sprawdznie czy sie skonczylo
         czas_n = self.n-self.start_n
-        sygnal_spada = abs(a)<self.powrot
+
+        # sprawdzamy czy sygnal wraca do poziomu bazowego : TRUE == koniec zdarzenia
+        sygnal_wraca = (self.prog_a_dolny / 2 < a < self.prog_a_gorny / 2)
       
-        if sygnal_spada==True or czas_n >self.max_zdarzenie_n:
+        if sygnal_wraca==True or czas_n >self.max_zdarzenie_n:
             self.w_zdarzeniu = False
             self.pauza= self.n + self.refrakcja_n
         return None
+
+    # funkcja kalibracyjna dopasowujaca progi do uzytkownika
+    def nowe_progi(self, gorny, dolny):
+        self.prog_a_gorny =gorny
+        self.prog_a_dolny = dolny
 
     def sekwencja(self, ruch):
     # ruchy zbyt stare
@@ -71,15 +82,16 @@ class EOGDetectorA:
 
 class EOGDetectorB:
     def __init__(self, fs, 
-                 prog_b=400,  #kanal pionowy [uV]
+                 prog_b_gora=400,  #kanal pionowy [uV]
+                 prog_b_dol=-400,
                  refrakcja_s=0.2,
                  max_zdarzenie_s =3.0,   #ZABEZPIECZENIE-aby nie bylo ciaglego zdarzenia
                  max_mrugniecie_s = 0.4,
                  podwojne_max_s = 0.7,
                  okno_sekwencji_s = 4.0  ):    
         
-        self.prog_b = prog_b
-        self.powrot = prog_b/2
+        self.prog_b_gora = prog_b_gora
+        self.prog_b_dol = prog_b_dol
         self.refrakcja_n = int(refrakcja_s * fs)
         self.zdarzenie_max_n = int(max_zdarzenie_s * fs)
         self.mrugniecie_max_n = int(max_mrugniecie_s * fs)
@@ -107,7 +119,7 @@ class EOGDetectorB:
             if self.n<self.pauza:          #ciagle trwa refrakcja
                 return None
             
-            if abs(b) > self.prog_b :      #start zdarzenia
+            if b > self.prog_b_gora or b < self.prog_b_dol :      #start zdarzenia
                 self.w_zdarzeniu = True
                 self.start_n = self.n
                 self.szczyt = b
@@ -119,9 +131,10 @@ class EOGDetectorB:
             self.szczyt = b
 
         czas_n = self.n-self.start_n
-        sygnal_spada = abs(b)<self.powrot
+        # sygnal wrocil, gdy jest miedzy progami 
+        sygnal_wraca = (self.prog_b_dol / 2 < b < self.prog_b_gora / 2)
       
-        if sygnal_spada==True or czas_n >self.zdarzenie_max_n:
+        if sygnal_wraca==True or czas_n >self.zdarzenie_max_n:
             self.w_zdarzeniu = False
             self.pauza= self.n + self.refrakcja_n
             return self.klasyfikuj(czas_n)
@@ -142,6 +155,11 @@ class EOGDetectorB:
             return "GORA"
         else:
             return "DOL"
+
+        # funkcja kalibracyjna dopasowujaca progi do uzytkownika
+    def nowe_progi(self, gorny, dolny):
+        self.prog_b_gorny =gorny
+        self.prog_b_dolny = dolny
 
     def sekwencja(self, ruch):
         if ruch == "PODWOJNE MRUGNIECIE":
