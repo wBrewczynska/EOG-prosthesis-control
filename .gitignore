@@ -1,0 +1,11 @@
+.venv/
+data/
+notebooks/
+neurobit_runtime/
+*.edf
+__pycache__/
+.ipynb_checkpoints/
+*.obj
+images/
+requirements.txt
+test_env.py
