@@ -6,6 +6,5 @@ neurobit_runtime/
 __pycache__/
 .ipynb_checkpoints/
 *.obj
-images/
 requirements.txt
 test_env.py
