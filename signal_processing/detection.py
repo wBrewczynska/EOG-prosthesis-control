@@ -137,6 +137,7 @@ class EOGDetectorB:
         if sygnal_wraca==True or czas_n >self.zdarzenie_max_n:
             self.w_zdarzeniu = False
             self.pauza= self.n + self.refrakcja_n
+            print(f"B zdarzenie: czas={czas_n/250:.2f} s, szczyt={self.szczyt:.0f} uV")
             return self.klasyfikuj(czas_n)
         return None
 
@@ -158,8 +159,8 @@ class EOGDetectorB:
 
         # funkcja kalibracyjna dopasowujaca progi do uzytkownika
     def nowe_progi(self, gorny, dolny):
-        self.prog_b_gorny =gorny
-        self.prog_b_dolny = dolny
+        self.prog_b_gora =gorny
+        self.prog_b_dol = dolny
 
     def sekwencja(self, ruch):
         if ruch == "PODWOJNE MRUGNIECIE":
