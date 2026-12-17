@@ -105,7 +105,7 @@ class RealtimeGraphApp:
         self.master.destroy()
 
     def update_graph(self, frame):
-        # kopie danych od procesora (bezpieczne wzgledem watku czytajacego)
+        # kopie danych od procesora 
         a, b, fs = self.procesor.pobierz_bufory()
         n = min(len(a), len(b))
         if n < 2:                                         

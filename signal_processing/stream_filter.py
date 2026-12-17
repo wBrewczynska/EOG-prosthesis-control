@@ -1,7 +1,5 @@
-"""
-Filtr EOG: Butterworth pasmowy 0.05 - 20 Hz, rzad 2.
-Dziala na pojedynczych probkach i pamieta swoj stan miedzy probkami.
-"""
+# Filtr EOG: Butterworth pasmowy 0.05 - 20 Hz, rzad 2.
+
 from scipy.signal import butter, sosfilt, sosfilt_zi
 
 

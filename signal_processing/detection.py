@@ -1,6 +1,3 @@
-"""
-Detekcja ruchów galek ocznych : prawo/lewo kanal A , /gora/dol/2xmruganie - kanal B
-"""
 from collections import deque
 
 
@@ -137,7 +134,7 @@ class EOGDetectorB:
         if sygnal_wraca==True or czas_n >self.zdarzenie_max_n:
             self.w_zdarzeniu = False
             self.pauza= self.n + self.refrakcja_n
-            print(f"B zdarzenie: czas={czas_n/250:.2f} s, szczyt={self.szczyt:.0f} uV")
+            #print(f"B zdarzenie: czas={czas_n/250:.2f} s, szczyt={self.szczyt:.0f} uV")
             return self.klasyfikuj(czas_n)
         return None
 

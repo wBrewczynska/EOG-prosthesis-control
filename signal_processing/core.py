@@ -1,6 +1,5 @@
-"""
-Uruchamianie:  python core.py   (z folderu signal_processing)
-"""
+# glowny program do uruchomienia
+
 import subprocess
 import threading
 import tkinter as tk
@@ -11,11 +10,11 @@ from detection import EOGDetectorA, EOGDetectorB
 from hand_GUI import HandVisualizerApp
 from live_plot import RealtimeGraphApp
 
-# ---------------- ustawienia ----------------
+# ustawienia
 EXE_DIR = r"C:\Users\weron\EOG_proteza\neurobit_runtime\NeurobitRunTime"
 EXE = EXE_DIR + r"\main_run_time.exe"
 WINDOW_S = 10     # ile sekund sygnalu pokazuje wykres
-FS_DEFAULT = 250.0  # wstepne fs (zostanie nadpisane linia "SR")
+FS_DEFAULT = 250.0  # wstepne fs (zostanie nadpisane)
 
 
 class Procesor:
@@ -24,7 +23,7 @@ class Procesor:
         self.hands = hands                 # okno z rekami (do wysylania komend)
         self.fs = FS_DEFAULT
 
-        # Lock pilnuje, zeby watek czytajacy i watek wykresu nie dotykaly buforow w tej samej chwili
+        # aby watek czytajacy i watek wykresu nie dotykaly buforow w tej samej chwili
         self.lock = threading.Lock()
         self.buf_a = deque(maxlen=int(WINDOW_S * self.fs)) # kanal A po filtracji
         self.buf_b = deque(maxlen=int(WINDOW_S * self.fs))  # kanal B po filtracji
@@ -93,9 +92,9 @@ class Procesor:
             return
 
         try:
-            a, b = float(parts[0]), float(parts[1])   # A<TAB>"
+            a, b = float(parts[0]), float(parts[1])   # A<TAB>B
         except (ValueError, IndexError):
-            return    # inne linie poczatkowe
+            return    # inne linie poczatkowe pomijamy
 
         ya = self.flt.process(0, a)       # filtracja jednej probki kanalu A
         yb = self.flt.process(1, b)       # filtracja jednej probki kanalu B
