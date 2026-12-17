@@ -1,4 +1,4 @@
-# Filtr EOG: Butterworth pasmowy 0.05 - 20 Hz, rzad 2.
+# Filtr EOG: Butterworth pasmowy 0.05 - 15 Hz, rzad 2.
 
 from scipy.signal import butter, sosfilt, sosfilt_zi
 
